@@ -53,7 +53,7 @@ h1 {
   margin-bottom: 10px;
 }
 
-.auth-guide ul {
+.auth-guide ol {
   padding-left: 18px;
   font-size: 13px;
   color: #555;
@@ -61,6 +61,37 @@ h1 {
 
 .auth-guide li {
   margin-bottom: 6px;
+}
+
+/* ── Token form ── */
+.token-form {
+  text-align: left;
+  margin-top: 20px;
+}
+
+.token-form label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.token-form input {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  font: inherit;
+}
+
+.token-form input:focus-visible {
+  outline: 2px solid #1a1a2e;
+  outline-offset: 1px;
+}
+
+.token-form .toggle-hint {
+  color: #666;
+  margin: 6px 0 16px;
 }
 
 /* ── Status ── */

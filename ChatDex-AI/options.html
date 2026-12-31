@@ -49,33 +49,38 @@
       <!-- Not-connected state -->
       <div id="state-disconnected">
         <div class="auth-guide">
-          <h3>Notion Authorization Guide</h3>
-          <ul>
-            <li>Select "Use a template provided by the developer". We'll create an "AI Chats" page in your Notion workspace.</li>
-            <li>Your synced content will be automatically created in Notion.</li>
-            <li>Your data is stored exclusively on Notion, ensuring it's never lost.</li>
-          </ul>
+          <h3>Connect Notion</h3>
+          <ol>
+            <li>Open Notion's token page and select <b>New token</b>.</li>
+            <li>Choose the <b>Notion API</b> capability and create the token.</li>
+            <li>Copy the token and paste it below.</li>
+          </ol>
         </div>
 
-        <p class="status-hint">Please login with Notion to use ChatDex AI</p>
+        <button class="btn btn-outline btn-full" id="btn-get-token">Open Notion token page</button>
 
-        <button class="btn btn-primary btn-full" id="btn-login">Login with Notion</button>
+        <form id="connect-form" class="token-form">
+          <label for="notion-token">Notion token</label>
+          <input type="password" id="notion-token" placeholder="ntn_..." autocomplete="off" spellcheck="false" aria-describedby="token-hint" />
+          <span class="toggle-hint" id="token-hint">Stored only in this browser and sent only to Notion. The token can read your whole workspace, so don't share it.</span>
+          <button type="submit" class="btn btn-primary btn-full" id="btn-login">Connect to Notion</button>
+        </form>
 
-        <div class="connect-status" id="connect-status"></div>
+        <div class="connect-status" id="connect-status" role="status"></div>
       </div>
 
       <!-- Action buttons -->
       <div class="action-links">
-        <button class="btn btn-outline btn-full" id="btn-help">Help & Reauthorization Guide</button>
         <button class="btn btn-outline btn-full" id="btn-review">Leave a Review</button>
         <button class="btn btn-outline btn-full" id="btn-feedback">Provide Feedback</button>
       </div>
 
-      <p class="version-text">ChatDex AI v1.0.0</p>
+      <p class="version-text">ChatDex AI v2.0.0</p>
     </div>
   </div>
 
   <script src="config.js"></script>
+  <script src="notionSetup.js"></script>
   <script src="options.js"></script>
 </body>
 </html>

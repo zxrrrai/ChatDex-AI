@@ -342,13 +342,8 @@ async function syncToNotion(chatData, onProgress) {
     } catch (e) {
       // If database not found, try to recover by finding/creating it
       if (e.message && (e.message.includes('Could not find database') || e.message.includes('not found'))) {
-        const newDbId = await recoverDatabase(creds.token);
-        if (newDbId) {
-          pagePayload.parent.database_id = newDbId;
-          page = await notionRequest('/pages', creds.token, pagePayload);
-        } else {
-          return { success: false, error: 'Database not found. Please reconnect Notion in Settings.' };
-        }
+        pagePayload.parent.database_id = await recoverDatabase(creds.token);
+        page = await notionRequest('/pages', creds.token, pagePayload);
       } else if (e.message && e.message.includes('property')) {
         // If properties mismatch, retry with title only
         page = await notionRequest('/pages', creds.token, {
@@ -386,59 +381,12 @@ async function syncToNotion(chatData, onProgress) {
  * Recovers from a missing database by searching for or creating a new "AI Chats" DB.
  * Updates stored credentials with the new database ID.
  * @param {string} token - Notion API token.
- * @returns {Promise<string|null>} New database ID, or null if recovery failed.
+ * @returns {Promise<string>} New database ID.
  */
 async function recoverDatabase(token) {
-  try {
-    // Search for existing "AI Chats" database
-    const searchResp = await notionRequest('/search', token, {
-      query: 'AI Chats',
-      filter: { value: 'database', property: 'object' },
-      page_size: 5
-    });
-
-    for (const result of (searchResp.results || [])) {
-      if (result.object === 'database') {
-        const title = result.title?.[0]?.plain_text || '';
-        if (title === 'AI Chats') {
-          await saveNotionCredentials(token, result.id);
-          return result.id;
-        }
-      }
-    }
-
-    // No existing DB found — create one under the first available page
-    const pageSearch = await notionRequest('/search', token, {
-      filter: { value: 'page', property: 'object' },
-      page_size: 1
-    });
-
-    const parentPageId = pageSearch.results?.[0]?.id;
-    if (!parentPageId) return null;
-
-    const createResp = await notionRequest('/databases', token, {
-      parent: { type: 'page_id', page_id: parentPageId },
-      title: [{ type: 'text', text: { content: 'AI Chats' } }],
-      properties: {
-        'Name': { title: {} },
-        'Platform': { select: {
-          options: [
-            { name: 'chatgpt', color: 'green' },
-            { name: 'gemini', color: 'blue' }
-          ]
-        }},
-        'Tags': { multi_select: {} },
-        'Date': { date: {} }
-      }
-    });
-
-    if (createResp.id) {
-      await saveNotionCredentials(token, createResp.id);
-      return createResp.id;
-    }
-
-    return null;
-  } catch {
-    return null;
-  }
+  const databaseId = await findOrCreateChatsDatabase(
+    (method, endpoint, body) => notionRequest(endpoint, token, body, method)
+  );
+  await saveNotionCredentials(token, databaseId);
+  return databaseId;
 }

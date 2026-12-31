@@ -1,4 +1,12 @@
-# ChatDex AI
+# ChatDex AI v2
+
+> **Fork of [selvin-paul-raj/ChatDex-AI](https://github.com/selvin-paul-raj/ChatDex-AI)**, created by [Selvin PaulRaj K (@selvin-paul-raj)](https://github.com/selvin-paul-raj). The extension is his work; this fork only fixes the Notion connection.
+
+## What v2 fixes
+
+In v1, **Login with Notion** never finishes. The login relies on a hosted server that passes the Notion token to the extension through a Supabase project, and that project's address no longer exists (checked 31 December 2026). The extension keeps waiting until it times out.
+
+v2 connects directly to Notion with your own token, so no server is involved. It also creates the "AI Chats" database on its own private page instead of the first page it finds.
 
 > Capture, search, export, and sync your AI chats to Notion — right from ChatGPT & Gemini.
 
@@ -20,12 +28,12 @@ A Chrome Extension that indexes every prompt and AI response in real time, lets 
 
 ## Quick Start (3 Steps)
 
-No setup needed — the backend is already hosted. Just clone, load, and go.
+No backend needed. Clone, load, and connect with your own Notion token.
 
 ### 1. Clone
 
 ```bash
-git clone https://github.com/selvin-paul-raj/ChatDex-AI.git
+git clone https://github.com/zxrrrai/ChatDex-AI.git
 ```
 
 ### 2. Load in Chrome
@@ -36,11 +44,13 @@ git clone https://github.com/selvin-paul-raj/ChatDex-AI.git
 
 ### 3. Connect Notion
 
-1. Click the ChatDex AI extension icon → **Options**
-2. Click **Login with Notion**
-3. Authorize your Notion workspace
-4. The extension auto-creates an **"AI Chats"** database in your Notion
+1. Click the ChatDex AI extension icon → **Open Settings**
+2. Click **Open Notion token page**, then **New token**. Choose the **Notion API** capability, create the token and copy it
+3. Paste the token and click **Connect to Notion**
+4. The extension creates a private **"ChatDex AI"** page with an **"AI Chats"** database in it (or reuses an existing one)
 5. Go to [chatgpt.com](https://chatgpt.com) or [gemini.google.com](https://gemini.google.com) and start syncing!
+
+The token is stored in this browser only and is sent only to `api.notion.com`. Tokens expire after at most 1 year; when yours does, create a new one and reconnect.
 
 ---
 
@@ -86,13 +96,14 @@ Each page has database properties: **Name**, **Platform** (chatgpt/gemini), **Ta
 ChatDex-AI/                       # Load this folder in Chrome
 ├── manifest.json                 # Permissions, content scripts, service worker
 ├── config.js                     # Pre-configured (no editing needed)
+├── notionSetup.js                # Finds or creates the "AI Chats" database
 ├── background.js                 # Service worker — Notion API proxy, badge
 ├── content.js                    # Panel injection, indexing, MutationObserver
 ├── platformDetector.js           # Platform detection + CSS selectors
 ├── notionSync.js                 # Notion API — page creation, block formatting
 ├── exporter.js                   # Markdown / JSON export
 ├── utils.js                      # Utilities — extractText, debounce, storage
-├── options.html/js/css           # Options page — Notion OAuth + settings
+├── options.html/js/css           # Options page — Notion token + settings
 ├── popup.html/js/css             # Popup — quick stats + export
 ├── panel.css                     # Dark sidebar theme
 └── icons/                        # Extension icons (16, 48, 128)
@@ -119,26 +130,19 @@ ChatDex-AI/                       # Load this folder in Chrome
           ▼             ▼                ▼
     ┌──────────┐  ┌───────────┐  ┌────────────┐
     │ Download │  │ Background│  │  Options   │
-    │ MD/JSON  │  │  Worker   │  │  (OAuth)   │
+    │ MD/JSON  │  │  Worker   │  │  (token)   │
     └──────────┘  │ (CORS     │  └─────┬──────┘
                   │  proxy)   │        │
-                  └─────┬─────┘        ▼
-                        │       ┌────────────┐
-                        ▼       │  Vercel    │
-                  ┌───────────┐ │  Server    │
-                  │ Notion    │◄┤ (callback) │
-                  │ API       │ └─────┬──────┘
-                  └───────────┘       │
-                                ┌─────▼──────┐
-                                │  Supabase  │
-                                │ (temp      │
-                                │  tokens)   │
-                                └────────────┘
+                  └─────┬─────┘        │
+                        ▼              │
+                  ┌───────────┐        │
+                  │ Notion API│◄───────┘
+                  └───────────┘
 ```
 
 1. **Content Script** injects panel on ChatGPT/Gemini, indexes messages via MutationObserver
 2. **Background Worker** proxies Notion API calls to bypass CORS
-3. **OAuth Flow**: Options page → Notion auth → Vercel callback → token stored in Supabase → extension polls and retrieves it
+3. **Connecting**: Options page checks your Notion token and finds or creates the database
 4. **Notion Sync**: Conversations converted to native Notion blocks and uploaded in chunks of 100
 
 ---
@@ -148,9 +152,8 @@ ChatDex-AI/                       # Load this folder in Chrome
 | Layer | Technology |
 |---|---|
 | Extension | Chrome Manifest V3, Vanilla JS, CSS |
-| Backend | Next.js on Vercel (serverless) |
-| Database | Supabase (PostgreSQL) — temporary OAuth tokens |
-| Integration | Notion API (OAuth 2.0) |
+| PDF export | Next.js on Vercel (serverless) |
+| Integration | Notion API (personal access token) |
 | Styling | GitHub-inspired dark theme |
 
 ---
@@ -165,6 +168,13 @@ ChatDex-AI/                       # Load this folder in Chrome
 
 ---
 
+## Credits
+
+Original author: [Selvin PaulRaj K (@selvin-paul-raj)](https://github.com/selvin-paul-raj)
+Original repository: [selvin-paul-raj/ChatDex-AI](https://github.com/selvin-paul-raj/ChatDex-AI)
+
+---
+
 ## License
 
-MIT
+MIT, as stated by the original project

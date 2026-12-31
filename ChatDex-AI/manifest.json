@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "ChatDex AI",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "Capture, search, and sync AI chats — ChatGPT, Gemini & Claude.",
   "permissions": [
     "storage",
@@ -15,7 +15,6 @@
     "https://claude.ai/*",
     "https://*.notion.com/*",
     "https://api.notion.com/*",
-    "https://*.supabase.co/*",
     "https://server-ochre-nine-97.vercel.app/*"
   ],
   "options_page": "options.html",
@@ -34,6 +33,7 @@
         "platformDetector.js",
         "utils.js",
         "exporter.js",
+        "notionSetup.js",
         "notionSync.js",
         "content.js"
       ],
